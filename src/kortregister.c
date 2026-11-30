@@ -1,12 +1,18 @@
 #include "passagesystem.h"
+#include <stdlib.h>
 
-main() {
-    Passage passage;
-    passage.kortnummer = 12345;
-    passage.behörighet = "Admin";
-    passage.registreringsdatum = "2024-06-01";
-
-    return 0;
+void kortregister_init(Passage* passage){
+    passage->kortnummer = 0;
+    passage->behorighet = "";
+    passage->registreringsdatum = "";
 }
-
-
+void kortregister_set(Passage*passage, int kortnummer, const char*behorighet, const char*registreringsdatum){
+    passage->kortnummer = kortnummer;
+    passage->behorighet = behorighet;
+    passage->registreringsdatum = registreringsdatum;
+}
+void kortregister_remove(Passage* passage){
+    passage->kortnummer = 0;
+    passage->behorighet = "";
+    passage->registreringsdatum = "";
+}
