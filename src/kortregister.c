@@ -59,3 +59,16 @@ int kortregister_lagg_till(Kortregister *registerkort, const char *kortnummer, b
     registerkort->antal++;
     return 1;
 }
+int kortregister_andra_behorighet(Kortregister *registerkort, const char *kortnummer, bool ny_behorighet){
+    size_t i;
+    if (registerkort == NULL || kortnummer == NULL) {
+        return 0;
+    }
+    for (i=0; i < registerkort->antal; i++) {
+        if (strcmp(registerkort->kort[i].kortnummer, kortnummer) == 0) {
+            registerkort->kort[i].behorig = ny_behorighet;
+            return 1;
+        }
+    }
+    return 0;
+}
