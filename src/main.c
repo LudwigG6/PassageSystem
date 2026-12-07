@@ -29,6 +29,7 @@ int main(void) {
         printf("0. Avsluta\n");
         printf("1. Visa kortregister\n");
         printf("2. Lägg till kort\n");
+        printf("3. ändra kortbehörighet\n");
         printf("val: ");
         if (fgets(val, sizeof val, stdin) == NULL){
             break;
@@ -75,6 +76,31 @@ int main(void) {
                 printf("Kortet lades till i registret.\n");
             } else {
                 printf("Kortet kunde inte läggas till i registret.\n");
+            }
+
+        } else if (val[0] == '3' && (val[1] == '\n' || val[1] == '\0')) {
+            bool ny_behorighet;
+
+            printf("Kortnummer att ändra behörighet för: ");
+            if (fgets(nytt_kortnummer, sizeof nytt_kortnummer, stdin) == NULL){
+                break;
+            }
+            nytt_kortnummer[strcspn(nytt_kortnummer, "\r\n")] = '\0';
+            printf("Ny behörighet (J/N): ");
+            if (fgets(behorig_val, sizeof behorig_val, stdin) == NULL){
+                break;
+            }
+            behorig_val[strcspn(behorig_val, "\r\n")] = '\0';
+
+            if (behorig_val[1] != '\0' || (behorig_val[0] != 'j' && behorig_val[0] != 'n' && behorig_val[0] != 'J' && behorig_val[0] != 'N')) {
+                printf("Svara j eller n.\n");
+                continue;
+            }
+            ny_behorighet = (behorig_val[0] == 'j' || behorig_val[0] == 'J');
+            if(kortregister_andra_behorighet(&registerkort, nytt_kortnummer, ny_behorighet)){
+                printf("Behörigheten ändrades.\n");
+            } else {
+                printf("Kortet hittades inte i registret.\n");
             }
         } else if (val[0] == '0' && (val[1] == '\n' || val[1] == '\0')) {
             break;
