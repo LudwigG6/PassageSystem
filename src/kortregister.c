@@ -28,6 +28,12 @@ int kortregister_lagg_till(Kortregister *registerkort, const char *kortnummer, b
         return 0;
     }
 
+    for (size_t i = 0; i < registerkort->antal; i++) {
+        if (strcmp(registerkort->kort[i].kortnummer, kortnummer) == 0) {
+            return 0;
+        }
+    }
+
     if (registerkort->antal >= registerkort->kapacitet) {
         size_t ny_kapacitet = (registerkort->kapacitet == 0) ? 1 : registerkort->kapacitet * 2;
         Passage *nytt_kort = realloc(registerkort->kort, ny_kapacitet * sizeof(Passage));
