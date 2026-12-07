@@ -1,15 +1,29 @@
 #ifndef PASSAGESYSTEM_H
 #define PASSAGESYSTEM_H
 
+#include <stdbool.h>
+#include <stddef.h>
+
+#define MAX_KORTNUMMER 20
+#define MAX_DATUM 10
+
 typedef struct {
-    int kortnummer;
-    const char *behorighet;
-    const char *registreringsdatum;
+    char kortnummer[MAX_KORTNUMMER + 1];
+    bool behorig;
+    char registreringsdatum[MAX_DATUM + 1];
 } Passage;
 
-void kortregister_init(Passage* passage);
-void kortregister_set(Passage* passage, int kortnummer, const char* behorighet, const char* registreringsdatum);
-void kortregister_remove(Passage* passage);
+typedef struct {
+    Passage *kort;
+    size_t antal;
+    size_t kapacitet;
+} Kortregister;
 
+void kortregister_init(Kortregister *registerkort);
+int kortregister_lagg_till(Kortregister *registerkort,
+                           const char *kortnummer,
+                           bool behorig,
+                           const char *registreringsdatum);
+void kortregister_frigor(Kortregister *registerkort);
 
-#endif // PASSAGESYSTEM_H
+#endif
