@@ -9,6 +9,7 @@ int main(void) {
     size_t i;
     char val[16];
     char nytt_kortnummer[MAX_KORTNUMMER + 2];
+    char behorig_val[8];
     
 
     kortregister_init(&registerkort);
@@ -39,10 +40,23 @@ int main(void) {
                 printf("Registreringsdatum: %s\n", registerkort.kort[i].registreringsdatum);
             }
         }else if (val[0] == '2' &&(val[1] == '\n' || val[1] == '\0')){ 
+            bool behorig;
+
             printf("Kortnummer: ");
             if (fgets(nytt_kortnummer, sizeof nytt_kortnummer, stdin) == NULL){
                 break;
             }
+            printf("ska kortet ha behörighet? (J/N): ");
+            if (fgets(behorig_val, sizeof behorig_val, stdin) == NULL){
+                break;
+            }
+            behorig_val[strcspn(behorig_val, "\r\n")] = '\0';
+
+            if (behorig_val[1] != '\0' || (behorig_val[0] !='j' && behorig_val[0] != 'n')) {
+                printf("Svara j eller n.\n");
+                continue;
+            }
+            behorig = (behorig_val[0] == 'j' || behorig_val[0] == 'J');
             nytt_kortnummer[strcspn(nytt_kortnummer, "\r\n")] = '\0';
             time_t nu = time(NULL);
             struct tm *lokal_tid;
@@ -57,10 +71,10 @@ int main(void) {
                 fprintf(stderr, "kunde inte formatera aktuell tid\n");
                 continue;
             }
-            if(kortregister_lagg_till(&registerkort, nytt_kortnummer, true, registreringsdatum)){
+            if(kortregister_lagg_till(&registerkort, nytt_kortnummer, behorig, registreringsdatum)){
                 printf("Kortet lades till i registret.\n");
             } else {
-                printf("Misslyckades med att lägga till kortet. Kontrollera att kortnumret är unikt och inom giltiga gränser.\n");
+                printf("Kortet kunde inte läggas till i registret.\n");
             }
         } else if (val[0] == '0' && (val[1] == '\n' || val[1] == '\0')) {
             break;
