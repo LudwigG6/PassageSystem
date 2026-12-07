@@ -14,6 +14,20 @@ void kortregister_frigor(Kortregister *registerkort){
     registerkort->kapacitet = 0;
 }
 int kortregister_lagg_till(Kortregister *registerkort, const char *kortnummer, bool behorig, const char *registreringsdatum){
+    size_t kortnummer_langd;
+    size_t datum_langd;
+
+    if (registerkort == NULL || kortnummer == NULL || registreringsdatum == NULL) {
+        return 0;
+    }
+
+    kortnummer_langd = strlen(kortnummer);
+    datum_langd = strlen(registreringsdatum);
+    if (kortnummer_langd == 0 || kortnummer_langd > MAX_KORTNUMMER ||
+        datum_langd == 0 || datum_langd > MAX_DATUM) {
+        return 0;
+    }
+
     if (registerkort->antal >= registerkort->kapacitet) {
         size_t ny_kapacitet = (registerkort->kapacitet == 0) ? 1 : registerkort->kapacitet * 2;
         Passage *nytt_kort = realloc(registerkort->kort, ny_kapacitet * sizeof(Passage));
@@ -25,9 +39,9 @@ int kortregister_lagg_till(Kortregister *registerkort, const char *kortnummer, b
     }
 
     Passage *nytt_passage = &registerkort->kort[registerkort->antal];
-    strncpy(nytt_passage->kortnummer, kortnummer, MAX_KORTNUMMER);
+    memcpy(nytt_passage->kortnummer, kortnummer, kortnummer_langd + 1);
     nytt_passage->behorig = behorig;
-    strncpy(nytt_passage->registreringsdatum, registreringsdatum, MAX_DATUM);
+    memcpy(nytt_passage->registreringsdatum, registreringsdatum, datum_langd + 1);
 
     registerkort->antal++;
     return 1;
