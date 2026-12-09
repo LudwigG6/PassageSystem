@@ -191,6 +191,12 @@ int main(void)
 
     const char *filnamn = "kortregister.txt";
     kortregister_init(&registerkort);
+    if (!kortregister_las(&registerkort, filnamn))
+    {
+        fprintf(stderr, "Fel: kunde inte läsa kortregister.txt.\n");
+        kortregister_frigor(&registerkort);
+        return EXIT_FAILURE;
+    }
 
     while (1)
     {
@@ -295,7 +301,12 @@ int main(void)
             printf("Ogiltigt val. Försök igen.\n");
         }
     }
-
+    if (!kortregister_spara(&registerkort, filnamn))
+    {
+        fprintf(stderr, "Fel: kunde inte spara kortregister.txt.\n");
+        kortregister_frigor(&registerkort);
+        return EXIT_FAILURE;
+    }
     kortregister_frigor(&registerkort);
     return EXIT_SUCCESS;
 }
