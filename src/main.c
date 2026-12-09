@@ -94,6 +94,65 @@ static void registrera_nytt_kort(Kortregister *registerkort, char *kortnummer, b
     }
 }
 
+static bool tolka_behorighet(const char *svar, bool *behorig)
+{
+    if (svar == NULL || behorig == NULL || strlen(svar) != 1)
+    {
+        return false;
+    }
+    if (svar[0] == 'j' || svar[0] == 'J')
+    {
+        *behorig = true;
+        return true;
+    }
+    else if (svar[0] == 'n' || svar[0] == 'N')
+    {
+        *behorig = false;
+        return true;
+    }
+    return false;
+}
+
+static Inmatningsstatus hantera_behorighetsandring(Kortregister *registerkort)
+{
+    char kortnummer[MAX_KORTNUMMER + 2];
+    char svar[8];
+    bool ny_behorighet;
+    Inmatningsstatus status;
+
+    printf("Kortnummer att ändra behörighet för: ");
+    status = inmatning_las_rad(kortnummer, sizeof kortnummer);
+    if (status != INMATNING_OK)
+    {
+        return status;
+    }
+
+    printf("Ny behörighet (J/N): ");
+    status = inmatning_las_rad(svar, sizeof svar);
+    if (status != INMATNING_OK)
+    {
+        return status;
+    }
+    if (!tolka_behorighet(svar, &ny_behorighet))
+    {
+        printf("Svara j eller n.\n");
+        return INMATNING_OK;
+    }
+
+    if (kortregister_andra_behorighet(registerkort, kortnummer, ny_behorighet))
+    {
+        printf("Behörigheten ändrades.\n");
+    }
+    else
+    {
+        printf("Kortet hittades inte i registret.\n");
+    }
+
+    return INMATNING_OK;
+}
+
+
+
 int main(void)
 {
     Kortregister registerkort;
@@ -170,22 +229,17 @@ int main(void)
                 break;
             }
 
-            if (strlen(behorig_val) != 1 ||
-                (behorig_val[0] != 'j' && behorig_val[0] != 'J' &&
-                 behorig_val[0] != 'n' && behorig_val[0] != 'N'))
+            if (!tolka_behorighet(behorig_val, &behorig))
             {
                 printf("Svara j eller n.\n");
                 continue;
             }
-            behorig = (behorig_val[0] == 'j' || behorig_val[0] == 'J');
             registrera_nytt_kort(&registerkort, nytt_kortnummer, behorig);
         }
         else if (val[0] == '3' && (val[1] == '\n' || val[1] == '\0'))
         {
-            bool ny_behorighet;
+            inmatningsstatus = hantera_behorighetsandring(&registerkort);
 
-            printf("Kortnummer att ändra behörighet för: ");
-            inmatningsstatus = inmatning_las_rad(nytt_kortnummer, sizeof nytt_kortnummer);
             if (inmatningsstatus == INMATNING_EOF)
             {
                 break;
@@ -199,39 +253,6 @@ int main(void)
             {
                 fprintf(stderr, "Fel vid inläsning.\n");
                 break;
-            }
-            nytt_kortnummer[strcspn(nytt_kortnummer, "\r\n")] = '\0';
-            printf("Ny behörighet (J/N): ");
-            inmatningsstatus = inmatning_las_rad(behorig_val, sizeof behorig_val);
-            if (inmatningsstatus == INMATNING_EOF)
-            {
-                break;
-            }
-            if (inmatningsstatus == INMATNING_FOR_LANG)
-            {
-                printf("Inmatningen var för lång. Försök igen.\n");
-                continue;
-            }
-            if (inmatningsstatus == INMATNING_FEL)
-            {
-                fprintf(stderr, "Fel vid inläsning.\n");
-                break;
-            }
-            behorig_val[strcspn(behorig_val, "\r\n")] = '\0';
-
-            if (strlen(behorig_val) != 1 || (behorig_val[0] != 'j' && behorig_val[0] != 'n' && behorig_val[0] != 'J' && behorig_val[0] != 'N'))
-            {
-                printf("Svara j eller n.\n");
-                continue;
-            }
-            ny_behorighet = (behorig_val[0] == 'j' || behorig_val[0] == 'J');
-            if (kortregister_andra_behorighet(&registerkort, nytt_kortnummer, ny_behorighet))
-            {
-                printf("Behörigheten ändrades.\n");
-            }
-            else
-            {
-                printf("Kortet hittades inte i registret.\n");
             }
         }
         else if (val[0] == '4' && (val[1] == '\n' || val[1] == '\0'))
