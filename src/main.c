@@ -30,6 +30,7 @@ int main(void) {
         printf("1. Visa kortregister\n");
         printf("2. Lägg till kort\n");
         printf("3. ändra kortbehörighet\n");
+        printf("4. simulera kortskanning\n");
         printf("val: ");
         if (fgets(val, sizeof val, stdin) == NULL){
             break;
@@ -102,7 +103,31 @@ int main(void) {
             } else {
                 printf("Kortet hittades inte i registret.\n");
             }
-        } else if (val[0] == '0' && (val[1] == '\n' || val[1] == '\0')) {
+        } else if (val[0] == '4' && (val[1] == '\n' || val[1] == '\0')) {
+            bool kort_hittades = false;
+            printf("Kortnummer att skanna: ");
+            if (fgets(nytt_kortnummer, sizeof nytt_kortnummer, stdin) == NULL){
+                break;
+            }
+            nytt_kortnummer[strcspn(nytt_kortnummer, "\r\n")] = '\0';
+
+            for (i=0; i < registerkort.antal; i++) {
+                if (strcmp(registerkort.kort[i].kortnummer, nytt_kortnummer) == 0) {
+                    kort_hittades = true;
+                    if (registerkort.kort[i].behorig) {
+                        printf("Grön status: kortet är godkänt.\n");
+                    } else {
+                        printf("Röd status: kortet är inte behörigt.\n");
+                    }
+                    break;
+                }   
+            }
+            if (!kort_hittades){
+                    printf("Röd status: okänt kort.\n");
+                }
+
+        
+        }else if (val[0] == '0' && (val[1] == '\n' || val[1] == '\0')) {
             break;
         } else {
             printf("Ogiltigt val. Försök igen.\n");
