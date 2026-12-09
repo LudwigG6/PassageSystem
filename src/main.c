@@ -7,6 +7,11 @@
 static void skriv_ut_kortregister(const Kortregister *registerkort) {
    size_t i;
 
+    if(registerkort ->antal == 0) {
+        printf("Kortregistret är tomt.\n");
+        return;
+    }
+
    for (i = 0; i < registerkort->antal; i++) {
         printf("Kortnummer: %s\n", registerkort->kort[i].kortnummer);
         printf("Behörig: %s\n", registerkort->kort[i].behorig ? "Ja" : "Nej");
@@ -23,16 +28,6 @@ int main(void) {
 
     kortregister_init(&registerkort);
 
-    if (!kortregister_lagg_till(&registerkort, "0012345", true, "2024-06-01")) {
-        fprintf(stderr, "Failed to add card 1\n");
-        kortregister_frigor(&registerkort);
-        return EXIT_FAILURE;
-    }
-    if (!kortregister_lagg_till(&registerkort, "0012346", false, "2024-06-02")) {
-        fprintf(stderr, "Failed to add card 2\n");
-        kortregister_frigor(&registerkort);
-        return EXIT_FAILURE;
-    }
     while (1){
         printf("\nMeny:\n");
         printf("0. Avsluta\n");
@@ -114,6 +109,7 @@ int main(void) {
             }
         } else if (val[0] == '4' && (val[1] == '\n' || val[1] == '\0')) {
             bool kort_hittades = false;
+            size_t i;
             printf("Kortnummer att skanna: ");
             if (fgets(nytt_kortnummer, sizeof nytt_kortnummer, stdin) == NULL){
                 break;
