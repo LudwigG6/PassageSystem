@@ -49,6 +49,51 @@ static void simulera_kortskanning(const Kortregister *registerkort, const char *
     }
 }
 
+static void oppna_dorr_pa_distans(void)
+{
+    clock_t start = clock();
+
+    if (start == (clock_t)-1)
+    {
+        fprintf(stderr, "Kunde inte mäta väntetiden.\n");
+        return;
+    }
+    printf("Grön status: dörren är öppen.\n");
+    while (clock() - start < 3 * CLOCKS_PER_SEC)
+    {
+        // Väntar i 3 sekunder
+    }
+    printf("statuslampan är släckt.\n");
+}
+
+static void registrera_nytt_kort(Kortregister *registerkort, char *kortnummer, bool behorig)
+{
+    time_t nu = time(NULL);
+    struct tm *lokal_tid;
+    char registreringsdatum[MAX_DATUM + 1];
+
+    if (nu == (time_t)-1)
+    {
+        fprintf(stderr, "kunde inte läsa aktuell tid\n");
+        return;
+    }
+
+    lokal_tid = localtime(&nu);
+    if (lokal_tid == NULL || strftime(registreringsdatum, sizeof registreringsdatum, "%Y-%m-%d", lokal_tid) == 0)
+    {
+        fprintf(stderr, "kunde inte formatera aktuell tid\n");
+        return;
+    }
+    if (kortregister_lagg_till(registerkort, kortnummer, behorig, registreringsdatum))
+    {
+        printf("Kortet lades till i registret.\n");
+    }
+    else
+    {
+        printf("Kortet kunde inte läggas till i registret.\n");
+    }
+}
+
 int main(void)
 {
     Kortregister registerkort;
@@ -133,29 +178,7 @@ int main(void)
                 continue;
             }
             behorig = (behorig_val[0] == 'j' || behorig_val[0] == 'J');
-            time_t nu = time(NULL);
-            struct tm *lokal_tid;
-            char registreringsdatum[MAX_DATUM + 1];
-
-            if (nu == (time_t)-1)
-            {
-                fprintf(stderr, "kunde inte läsa aktuell tid\n");
-                continue;
-            }
-            lokal_tid = localtime(&nu);
-            if (lokal_tid == NULL || strftime(registreringsdatum, sizeof registreringsdatum, "%Y-%m-%d", lokal_tid) == 0)
-            {
-                fprintf(stderr, "kunde inte formatera aktuell tid\n");
-                continue;
-            }
-            if (kortregister_lagg_till(&registerkort, nytt_kortnummer, behorig, registreringsdatum))
-            {
-                printf("Kortet lades till i registret.\n");
-            }
-            else
-            {
-                printf("Kortet kunde inte läggas till i registret.\n");
-            }
+            registrera_nytt_kort(&registerkort, nytt_kortnummer, behorig);
         }
         else if (val[0] == '3' && (val[1] == '\n' || val[1] == '\0'))
         {
@@ -233,23 +256,11 @@ int main(void)
 
             simulera_kortskanning(&registerkort, nytt_kortnummer);
         }
-        
         else if (val[0] == '5' && (val[1] == '\n' || val[1] == '\0'))
         {
-            clock_t start = clock();
-
-            if (start == (clock_t)-1)
-            {
-                fprintf(stderr, "Kunde inte mäta väntetiden.\n");
-                continue;
-            }
-            printf("Grön status: dörren är öppen.\n");
-            while (clock() - start < 3 * CLOCKS_PER_SEC)
-            {
-                // Väntar i 3 sekunder
-            }
-            printf("statuslampan är släckt.\n");
+            oppna_dorr_pa_distans();
         }
+
         else if (val[0] == '0' && (val[1] == '\n' || val[1] == '\0'))
         {
             break;
