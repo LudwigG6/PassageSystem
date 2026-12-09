@@ -189,6 +189,7 @@ int main(void)
     char val[16];
     char nytt_kortnummer[MAX_KORTNUMMER + 2];
 
+    const char *filnamn = "kortregister.txt";
     kortregister_init(&registerkort);
 
     while (1)
