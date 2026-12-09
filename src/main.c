@@ -4,9 +4,18 @@
 #include <string.h>
 #include <time.h>
 
+static void skriv_ut_kortregister(const Kortregister *registerkort) {
+   size_t i;
+
+   for (i = 0; i < registerkort->antal; i++) {
+        printf("Kortnummer: %s\n", registerkort->kort[i].kortnummer);
+        printf("Behörig: %s\n", registerkort->kort[i].behorig ? "Ja" : "Nej");
+        printf("Registreringsdatum: %s\n", registerkort->kort[i].registreringsdatum);
+    }
+}
+
 int main(void) {
     Kortregister registerkort;
-    size_t i;
     char val[16];
     char nytt_kortnummer[MAX_KORTNUMMER + 2];
     char behorig_val[8];
@@ -38,11 +47,7 @@ int main(void) {
         }
         val[strcspn(val, "\r\n")] = '\0';
         if (val[0] == '1' &&(val[1] == '\n' || val[1] == '\0')){
-            for (i = 0; i < registerkort.antal; i++) {
-                printf("Kortnummer: %s\n", registerkort.kort[i].kortnummer);
-                printf("Behörig: %s\n", registerkort.kort[i].behorig ? "Ja" : "Nej");
-                printf("Registreringsdatum: %s\n", registerkort.kort[i].registreringsdatum);
-            }
+            skriv_ut_kortregister(&registerkort);
         }else if (val[0] == '2' &&(val[1] == '\n' || val[1] == '\0')){ 
             bool behorig;
 
@@ -56,7 +61,9 @@ int main(void) {
             }
             behorig_val[strcspn(behorig_val, "\r\n")] = '\0';
 
-            if (behorig_val[1] != '\0' || (behorig_val[0] !='j' && behorig_val[0] != 'n')) {
+            if (behorig_val[1] != '\0' ||
+                (behorig_val[0] != 'j' && behorig_val[0] != 'J' &&
+                 behorig_val[0] != 'n' && behorig_val[0] != 'N')) {
                 printf("Svara j eller n.\n");
                 continue;
             }
