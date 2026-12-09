@@ -31,10 +31,12 @@ int main(void) {
         printf("2. Lägg till kort\n");
         printf("3. ändra kortbehörighet\n");
         printf("4. simulera kortskanning\n");
+        printf("5. Öppna dörren på distans\n");
         printf("val: ");
         if (fgets(val, sizeof val, stdin) == NULL){
             break;
         }
+        val[strcspn(val, "\r\n")] = '\0';
         if (val[0] == '1' &&(val[1] == '\n' || val[1] == '\0')){
             for (i = 0; i < registerkort.antal; i++) {
                 printf("Kortnummer: %s\n", registerkort.kort[i].kortnummer);
@@ -125,9 +127,19 @@ int main(void) {
             if (!kort_hittades){
                     printf("Röd status: okänt kort.\n");
                 }
+        } else if (val[0] == '5' && (val[1] == '\n' || val[1] == '\0')) {
+            clock_t start = clock();
 
-        
-        }else if (val[0] == '0' && (val[1] == '\n' || val[1] == '\0')) {
+            if(start == (clock_t)-1) {
+                fprintf(stderr, "Kunde inte mäta väntetiden.\n");
+                continue;
+            }
+            printf("Grön status: dörren är öppen.\n");
+            while (clock() - start < 3 * CLOCKS_PER_SEC) {
+                // Väntar i 3 sekunder
+            }
+            printf("statuslampan är släckt.\n");
+        } else if (val[0] == '0' && (val[1] == '\n' || val[1] == '\0')) {
             break;
         } else {
             printf("Ogiltigt val. Försök igen.\n");
