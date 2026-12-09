@@ -23,5 +23,7 @@ void kortregister_init(Kortregister *registerkort);
 int kortregister_lagg_till(Kortregister *registerkort, const char *kortnummer, bool behorig, const char *registreringsdatum);
 int kortregister_andra_behorighet(Kortregister *registerkort, const char *kortnummer, bool ny_behorighet);
 void kortregister_frigor(Kortregister *registerkort);
+int kortregister_spara(const Kortregister *registerkort, const char *filnamn);
+int kortregister_las(Kortregister *registerkort, const char *filnamn);
 
 #endif

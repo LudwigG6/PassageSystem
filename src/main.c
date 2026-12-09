@@ -151,7 +151,36 @@ static Inmatningsstatus hantera_behorighetsandring(Kortregister *registerkort)
     return INMATNING_OK;
 }
 
+static Inmatningsstatus hantera_lagg_till_kort(Kortregister *registerkort)
+{
+    char kortnummer[MAX_KORTNUMMER + 2];
+    char svar[8];
+    bool behorig;
+    Inmatningsstatus status;
 
+    printf("Kortnummer: ");
+    status = inmatning_las_rad(kortnummer, sizeof kortnummer);
+    if (status != INMATNING_OK)
+    {
+        return status;
+    }
+
+    printf("Ska kortet ha behörighet? (J/N): ");
+    status = inmatning_las_rad(svar, sizeof svar);
+    if (status != INMATNING_OK)
+    {
+        return status;
+    }
+
+    if (!tolka_behorighet(svar, &behorig))
+    {
+        printf("Svara j eller n.\n");
+        return INMATNING_OK;
+    }
+
+    registrera_nytt_kort(registerkort, kortnummer, behorig);
+    return INMATNING_OK;
+}
 
 int main(void)
 {
@@ -159,7 +188,6 @@ int main(void)
     Inmatningsstatus inmatningsstatus;
     char val[16];
     char nytt_kortnummer[MAX_KORTNUMMER + 2];
-    char behorig_val[8];
 
     kortregister_init(&registerkort);
 
@@ -194,10 +222,8 @@ int main(void)
         }
         else if (val[0] == '2' && (val[1] == '\n' || val[1] == '\0'))
         {
-            bool behorig;
+            inmatningsstatus = hantera_lagg_till_kort(&registerkort);
 
-            printf("Kortnummer: ");
-            inmatningsstatus = inmatning_las_rad(nytt_kortnummer, sizeof nytt_kortnummer);
             if (inmatningsstatus == INMATNING_EOF)
             {
                 break;
@@ -212,29 +238,6 @@ int main(void)
                 fprintf(stderr, "Fel vid inläsning.\n");
                 break;
             }
-            printf("ska kortet ha behörighet? (J/N): ");
-            inmatningsstatus = inmatning_las_rad(behorig_val, sizeof behorig_val);
-            if (inmatningsstatus == INMATNING_EOF)
-            {
-                break;
-            }
-            if (inmatningsstatus == INMATNING_FOR_LANG)
-            {
-                printf("Inmatningen var för lång. Försök igen.\n");
-                continue;
-            }
-            if (inmatningsstatus == INMATNING_FEL)
-            {
-                fprintf(stderr, "Fel vid inläsning.\n");
-                break;
-            }
-
-            if (!tolka_behorighet(behorig_val, &behorig))
-            {
-                printf("Svara j eller n.\n");
-                continue;
-            }
-            registrera_nytt_kort(&registerkort, nytt_kortnummer, behorig);
         }
         else if (val[0] == '3' && (val[1] == '\n' || val[1] == '\0'))
         {
