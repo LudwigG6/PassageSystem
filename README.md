@@ -18,6 +18,7 @@ make run
 - Ändra ett korts behörighet.
 - Simulera kortskanning för godkända, obehöriga och okända kort.
 - Simulera fjärröppning av dörren.
+- Spara kortregistret i `kortregister.txt` vid avslut och läsa in det vid programstart. Om filen saknas startar programmet med ett tomt register.
 
 ## Manuell testning
 
@@ -27,6 +28,12 @@ make run
 4. Ändra kortets behörighet till `J` och skanna igen.
 5. Skanna ett kortnummer som inte finns i registret.
 6. Avsluta med menyval `0`.
+7. Starta om programmet och kontrollera att korten fortfarande finns i registret.
+8. Ändra ett korts behörighet, avsluta och starta om. Kontrollera att den nya behörigheten finns kvar.
+
+## Fillagring
+
+Varje kort sparas som tre rader i `kortregister.txt`: kortnummer, behörighet (`0` för nej eller `1` för ja) och registreringsdatum (`ÅÅÅÅ-MM-DD`). En post per kort lagras i filen.
 
 ## Projektstruktur
 
