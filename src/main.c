@@ -1,4 +1,5 @@
 #include "passagesystem.h"
+#include "inmating.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
